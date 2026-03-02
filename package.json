@@ -1,0 +1,8 @@
+{
+  "name": "astro-claude",
+  "private": true,
+  "workspaces": [
+    "public-site",
+    "admin"
+  ]
+}
