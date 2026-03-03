@@ -1,0 +1,32 @@
+---
+import '../styles/global.css';
+// admin/src/layouts/BaseLayout.astro
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | CMS</title>
+  </head>
+  <body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-bold text-gray-900">Giacomo Sepe</span>
+        <span class="text-sm text-gray-400">CMS</span>
+      </div>
+      <div class="flex gap-6">
+        <a href="/admin" class="text-sm text-gray-600 hover:text-gray-900">Dashboard</a>
+        <a href="/admin/pages" class="text-sm text-gray-600 hover:text-gray-900">Pages</a>
+        <a href="/admin/translations" class="text-sm text-gray-600 hover:text-gray-900">Translations</a>
+      </div>
+    </nav>
+    <main class="max-w-5xl mx-auto px-6 py-10">
+      <slot />
+    </main>
+  </body>
+</html>

@@ -1,17 +1,40 @@
 ---
+// admin/src/pages/index.astro
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { db } from '../lib/db';
+import { content } from '../../../db/schema';
 
+const allContent = await db.select().from(content);
+const published = allContent.filter(c => c.status === 'published').length;
+const drafts = allContent.filter(c => c.status === 'draft').length;
 ---
+<BaseLayout title="Dashboard">
+  <h1 class="text-2xl font-bold text-gray-900 mb-8">Dashboard</h1>
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+  <div class="grid grid-cols-3 gap-6 mb-10">
+    <div class="bg-white rounded-xl p-6 border border-gray-200">
+      <p class="text-sm text-gray-500">Total Content</p>
+      <p class="text-3xl font-bold text-gray-900 mt-1">{allContent.length}</p>
+    </div>
+    <div class="bg-white rounded-xl p-6 border border-gray-200">
+      <p class="text-sm text-gray-500">Published</p>
+      <p class="text-3xl font-bold text-green-600 mt-1">{published}</p>
+    </div>
+    <div class="bg-white rounded-xl p-6 border border-gray-200">
+      <p class="text-sm text-gray-500">Drafts</p>
+      <p class="text-3xl font-bold text-yellow-500 mt-1">{drafts}</p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-gray-200 p-6">
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
+    <div class="flex gap-4">
+      <a href="/admin/pages/home" class="bg-black text-white text-sm px-4 py-2 rounded-lg hover:bg-gray-800">
+        Edit Home Page
+      </a>
+      <a href="/admin/translations" class="border border-gray-200 text-sm px-4 py-2 rounded-lg hover:bg-gray-50">
+        Review Translations
+      </a>
+    </div>
+  </div>
+</BaseLayout>

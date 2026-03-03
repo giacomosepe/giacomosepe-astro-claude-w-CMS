@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const pages = [
+  { slug: 'home', label: 'Home Page', sections: ['hero', 'about', 'services', 'contact'] },
+  { slug: 'about', label: 'About Page', sections: ['intro', 'bio', 'skills'] },
+  { slug: 'contact', label: 'Contact Page', sections: ['intro', 'form'] },
+];
+---
+<BaseLayout title="Pages">
+  <h1 class="text-2xl font-bold text-gray-900 mb-8">Pages</h1>
+
+  <div class="grid gap-4">
+    {pages.map(page => (
+      <a
+        href={`/pages/${page.slug}`}
+        class="bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-400 transition-colors flex items-center justify-between"
+      >
+        <div>
+          <h2 class="font-semibold text-gray-900">{page.label}</h2>
+          <p class="text-sm text-gray-500 mt-1">{page.sections.join(', ')}</p>
+        </div>
+        <span class="text-gray-400">→</span>
+      </a>
+    ))}
+  </div>
+</BaseLayout>
