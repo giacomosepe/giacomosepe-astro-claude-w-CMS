@@ -6,16 +6,18 @@ export default defineConfig({
   output: 'server',
   adapter: node({ mode: 'standalone' }),
   i18n: {
-    defaultLocale: 'en',
-    locales: ['en', 'it'],
-    routing: {
-      prefixDefaultLocale: false
-    }
-  },
+      defaultLocale: 'en',
+      locales: ['en', 'it'],
+      routing: {
+        prefixDefaultLocale: false,
+        redirectToDefaultLocale: false
+      }
+    },
   vite: {
     plugins: [tailwindcss()]
   },
   server: {
-    port: 4321
+    port: 4321,
+    host: true  // ← add this for access to localhost on mobile
   }
 });

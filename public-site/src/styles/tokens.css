@@ -15,8 +15,8 @@
   --color-border: oklch(0.88 0.01 85);
 
   /* Typography */
-  --font-sans: system-ui, -apple-system, sans-serif;
-  --font-size-base: 1.125rem;
+  --font-sans: 'Satoshi', system-ui, -apple-system, sans-serif;
+  --font-size-base: 1.1rem;
   --font-size-sm: 0.9rem;
   --font-size-title: clamp(1.2rem, 6vw, 1.5rem);  /* responsive big title */
   --font-size-siteTitle: clamp(1.5rem, 6vw, 1.8rem);  /* responsive Site title */
