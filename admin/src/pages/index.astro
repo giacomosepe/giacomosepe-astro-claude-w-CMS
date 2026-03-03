@@ -1,40 +1,49 @@
 ---
-// admin/src/pages/index.astro
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { db } from '../lib/db';
-import { content } from '../../../db/schema';
+import { content, cases } from '../../../db/schema';
 
 const allContent = await db.select().from(content);
-const published = allContent.filter(c => c.status === 'published').length;
-const drafts = allContent.filter(c => c.status === 'draft').length;
+const allCases = await db.select().from(cases);
+const pendingTranslations = allContent.filter(c => !c.value_it).length;
 ---
 <BaseLayout title="Dashboard">
-  <h1 class="text-2xl font-bold text-gray-900 mb-8">Dashboard</h1>
+  <div class="mb-10">
+    <h1 class="text-3xl font-bold text-gray-900">Welcome back, Giacomo.</h1>
+    <p class="text-gray-500 mt-1">Manage your content and translations below.</p>
+  </div>
 
   <div class="grid grid-cols-3 gap-6 mb-10">
     <div class="bg-white rounded-xl p-6 border border-gray-200">
-      <p class="text-sm text-gray-500">Total Content</p>
+      <p class="text-sm text-gray-500">Content Blocks</p>
       <p class="text-3xl font-bold text-gray-900 mt-1">{allContent.length}</p>
     </div>
     <div class="bg-white rounded-xl p-6 border border-gray-200">
-      <p class="text-sm text-gray-500">Published</p>
-      <p class="text-3xl font-bold text-green-600 mt-1">{published}</p>
+      <p class="text-sm text-gray-500">Cases</p>
+      <p class="text-3xl font-bold text-gray-900 mt-1">{allCases.length}</p>
     </div>
     <div class="bg-white rounded-xl p-6 border border-gray-200">
-      <p class="text-sm text-gray-500">Drafts</p>
-      <p class="text-3xl font-bold text-yellow-500 mt-1">{drafts}</p>
+      <p class="text-sm text-gray-500">Pending Translations</p>
+      <p class="text-3xl font-bold text-amber-500 mt-1">{pendingTranslations}</p>
     </div>
   </div>
 
-  <div class="bg-white rounded-xl border border-gray-200 p-6">
-    <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
-    <div class="flex gap-4">
-      <a href="/admin/pages/home" class="bg-black text-white text-sm px-4 py-2 rounded-lg hover:bg-gray-800">
-        Edit Home Page
-      </a>
-      <a href="/admin/translations" class="border border-gray-200 text-sm px-4 py-2 rounded-lg hover:bg-gray-50">
-        Review Translations
-      </a>
-    </div>
+  <div class="grid grid-cols-2 gap-6">
+    <a href="/content" class="bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-400 transition-colors">
+      <h2 class="font-semibold text-gray-900 mb-1">✏️ Edit Content</h2>
+      <p class="text-sm text-gray-500">Update your bio, hero statement and intro paragraphs</p>
+    </a>
+    <a href="/cases" class="bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-400 transition-colors">
+      <h2 class="font-semibold text-gray-900 mb-1">📁 Edit Cases</h2>
+      <p class="text-sm text-gray-500">Manage your select experience entries</p>
+    </a>
+    <a href="/translations" class="bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-400 transition-colors">
+      <h2 class="font-semibold text-gray-900 mb-1">🇮🇹 Translations</h2>
+      <p class="text-sm text-gray-500">Review and approve Italian translations</p>
+    </a>
+    <a href="/settings" class="bg-white rounded-xl border border-gray-200 p-6 hover:border-gray-400 transition-colors">
+      <h2 class="font-semibold text-gray-900 mb-1">⚙️ Settings</h2>
+      <p class="text-sm text-gray-500">LinkedIn, Substack and other links</p>
+    </a>
   </div>
 </BaseLayout>

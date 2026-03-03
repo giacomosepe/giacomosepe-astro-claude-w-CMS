@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { db } from '../lib/db';
+import { settings } from '../../../db/schema';
+
+const allSettings = await db.select().from(settings);
+const getValue = (key: string) => allSettings.find(s => s.key === key)?.value ?? '';
+---
+<BaseLayout title="Settings">
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Settings</h1>
+      <p class="text-gray-500 mt-1">Manage your links and site settings.</p>
+    </div>
+    <a href="/" class="text-sm text-gray-500 hover:text-gray-900">← Back</a>
+  </div>
+
+  <div class="bg-white rounded-xl border border-gray-200 p-6 space-y-6">
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-2">LinkedIn URL</label>
+      <input
+        id="linkedin_url"
+        type="text"
+        value={getValue('linkedin_url')}
+        class="w-full border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:border-gray-400"
+      />
+    </div>
+    <div>
+      <label class="block text-sm font-medium text-gray-700 mb-2">Substack URL</label>
+      <input
+        id="substack_url"
+        type="text"
+        value={getValue('substack_url')}
+        class="w-full border border-gray-200 rounded-lg p-3 text-sm focus:outline-none focus:border-gray-400"
+      />
+    </div>
+    <div class="flex gap-3">
+      <button
+        onclick="saveSettings()"
+        class="bg-black text-white text-sm px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors"
+      >
+        Save Settings
+      </button>
+      <span id="status" class="text-sm text-gray-400 self-center"></span>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+async function saveSettings() {
+  const linkedin_url = (document.getElementById('linkedin_url') as HTMLInputElement).value;
+  const substack_url = (document.getElementById('substack_url') as HTMLInputElement).value;
+  const status = document.getElementById('status');
+
+  if (status) status.textContent = 'Saving...';
+
+  const res = await fetch('/api/settings/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ linkedin_url, substack_url })
+  });
+
+  if (status) status.textContent = res.ok ? '✓ Saved' : '✗ Error';
+  setTimeout(() => { if (status) status.textContent = ''; }, 2000);
+}
+
+(window as any).saveSettings = saveSettings;
+</script>

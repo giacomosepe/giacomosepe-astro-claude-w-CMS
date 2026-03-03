@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { db } from '../lib/db';
+import { cases } from '../../../db/schema';
+
+const allCases = await db.select().from(cases).orderBy(cases.order_index);
+---
+<BaseLayout title="Edit Cases">
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Select Cases</h1>
+      <p class="text-gray-500 mt-1">Manage your experience entries.</p>
+    </div>
+    <div class="flex gap-3">
+      <button
+        onclick="addCase()"
+        class="bg-black text-white text-sm px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors"
+      >
+        + Add Case
+      </button>
+      <a href="/" class="text-sm text-gray-500 hover:text-gray-900 self-center">← Back</a>
+    </div>
+  </div>
+
+  <div class="space-y-6" id="cases-list">
+    {allCases.map((item) => (
+      <div class="bg-white rounded-xl border border-gray-200 p-6" id={`case-${item.id}`}>
+        <div class="flex items-center justify-between mb-4">
+          <input
+            id={`company-${item.id}`}
+            type="text"
+            value={item.company}
+            class="text-lg font-semibold text-gray-900 border-b border-transparent hover:border-gray-200 focus:border-gray-400 focus:outline-none w-full"
+            placeholder="Company name"
+          />
+          <span class={`ml-4 text-xs px-2 py-1 rounded-full shrink-0 ${item.description_it ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+            {item.description_it ? '🇮🇹 Translated' : '⏳ Needs translation'}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 mb-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-2">Description (EN)</label>
+            <textarea
+              id={`desc-en-${item.id}`}
+              class="w-full border border-gray-200 rounded-lg p-3 text-sm text-gray-900 resize-none focus:outline-none focus:border-gray-400"
+              rows="3"
+            >{item.description_en}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-2">Description (IT)</label>
+            <textarea
+              id={`desc-it-${item.id}`}
+              class="w-full border border-gray-200 rounded-lg p-3 text-sm text-gray-900 resize-none focus:outline-none focus:border-gray-400"
+              rows="3"
+              placeholder="No translation yet..."
+            >{item.description_it ?? ''}</textarea>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6 mb-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-2">Result (EN)</label>
+            <textarea
+              id={`result-en-${item.id}`}
+              class="w-full border border-gray-200 rounded-lg p-3 text-sm text-gray-900 resize-none focus:outline-none focus:border-gray-400"
+              rows="2"
+            >{item.result_en}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-2">Result (IT)</label>
+            <textarea
+              id={`result-it-${item.id}`}
+              class="w-full border border-gray-200 rounded-lg p-3 text-sm text-gray-900 resize-none focus:outline-none focus:border-gray-400"
+              rows="2"
+              placeholder="No translation yet..."
+            >{item.result_it ?? ''}</textarea>
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <button
+            onclick={`saveCase(${item.id})`}
+            class="bg-black text-white text-sm px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors"
+          >
+            Save
+          </button>
+          <button
+            onclick={`translateCase(${item.id})`}
+            class="border border-gray-200 text-sm px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            ✨ Translate with Claude
+          </button>
+          <button
+            onclick={`deleteCase(${item.id})`}
+            class="text-red-400 text-sm px-4 py-2 rounded-lg hover:bg-red-50 transition-colors ml-auto"
+          >
+            Delete
+          </button>
+          <span id={`status-${item.id}`} class="text-sm text-gray-400 self-center"></span>
+        </div>
+      </div>
+    ))}
+  </div>
+</BaseLayout>
+
+<script>
+async function saveCase(id: number) {
+  const company = (document.getElementById(`company-${id}`) as HTMLInputElement).value;
+  const description_en = (document.getElementById(`desc-en-${id}`) as HTMLTextAreaElement).value;
+  const description_it = (document.getElementById(`desc-it-${id}`) as HTMLTextAreaElement).value;
+  const result_en = (document.getElementById(`result-en-${id}`) as HTMLTextAreaElement).value;
+  const result_it = (document.getElementById(`result-it-${id}`) as HTMLTextAreaElement).value;
+  const status = document.getElementById(`status-${id}`);
+
+  if (status) status.textContent = 'Saving...';
+
+  const res = await fetch('/api/cases/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, company, description_en, description_it, result_en, result_it })
+  });
+
+  if (status) status.textContent = res.ok ? '✓ Saved' : '✗ Error';
+  setTimeout(() => { if (status) status.textContent = ''; }, 2000);
+}
+
+async function translateCase(id: number) {
+  const description_en = (document.getElementById(`desc-en-${id}`) as HTMLTextAreaElement).value;
+  const result_en = (document.getElementById(`result-en-${id}`) as HTMLTextAreaElement).value;
+  const status = document.getElementById(`status-${id}`);
+
+  if (status) status.textContent = '✨ Translating...';
+
+  const res = await fetch('/api/translate-case', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, description_en, result_en })
+  });
+
+  const data = await res.json();
+  if (data.description_it) {
+    (document.getElementById(`desc-it-${id}`) as HTMLTextAreaElement).value = data.description_it;
+    (document.getElementById(`result-it-${id}`) as HTMLTextAreaElement).value = data.result_it;
+    if (status) status.textContent = '✓ Review and save';
+  } else {
+    if (status) status.textContent = '✗ Error';
+  }
+}
+
+async function deleteCase(id: number) {
+  if (!confirm('Delete this case?')) return;
+  const res = await fetch('/api/cases/delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id })
+  });
+  if (res.ok) document.getElementById(`case-${id}`)?.remove();
+}
+
+async function addCase() {
+  const res = await fetch('/api/cases/add', { method: 'POST' });
+  if (res.ok) window.location.reload();
+}
+
+(window as any).saveCase = saveCase;
+(window as any).translateCase = translateCase;
+(window as any).deleteCase = deleteCase;
+(window as any).addCase = addCase;
+</script>

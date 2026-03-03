@@ -1,0 +1,119 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { db } from '../lib/db';
+import { content } from '../../../db/schema';
+
+const allContent = await db.select().from(content).orderBy(content.id);
+
+const sections = [
+  { key: 'hero', label: 'Hero Statement' },
+  { key: 'intro', label: 'Introduction' },
+];
+---
+<BaseLayout title="Edit Content">
+  <div class="mb-8 flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-900">Edit Content</h1>
+      <p class="text-gray-500 mt-1">Edit English content. Claude will translate to Italian.</p>
+    </div>
+    <a href="/" class="text-sm text-gray-500 hover:text-gray-900">← Back</a>
+  </div>
+
+  <div class="space-y-6">
+    {allContent.map((item) => (
+      <div class="bg-white rounded-xl border border-gray-200 p-6" id={`block-${item.id}`}>
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <span class="text-xs font-medium uppercase tracking-wide text-gray-400">
+              {item.section} / {item.field}
+            </span>
+          </div>
+          <span class={`text-xs px-2 py-1 rounded-full ${item.value_it ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+            {item.value_it ? '🇮🇹 Translated' : '⏳ Needs translation'}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-6">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-2">English</label>
+            <textarea
+              id={`en-${item.id}`}
+              class="w-full border border-gray-200 rounded-lg p-3 text-sm text-gray-900 resize-none focus:outline-none focus:border-gray-400"
+              rows="4"
+            >{item.value_en}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 mb-2">Italian</label>
+            <textarea
+              id={`it-${item.id}`}
+              class="w-full border border-gray-200 rounded-lg p-3 text-sm text-gray-900 resize-none focus:outline-none focus:border-gray-400"
+              rows="4"
+              placeholder="No translation yet..."
+            >{item.value_it ?? ''}</textarea>
+          </div>
+        </div>
+
+        <div class="flex gap-3 mt-4">
+          <button
+            onclick={`saveContent(${item.id})`}
+            class="bg-black text-white text-sm px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors"
+          >
+            Save
+          </button>
+          <button
+            onclick={`translateContent(${item.id})`}
+            class="border border-gray-200 text-sm px-4 py-2 rounded-lg hover:bg-gray-50 transition-colors"
+          >
+            ✨ Translate with Claude
+          </button>
+          <span id={`status-${item.id}`} class="text-sm text-gray-400 self-center"></span>
+        </div>
+      </div>
+    ))}
+  </div>
+</BaseLayout>
+
+<script>
+async function saveContent(id: number) {
+  const en = (document.getElementById(`en-${id}`) as HTMLTextAreaElement).value;
+  const it = (document.getElementById(`it-${id}`) as HTMLTextAreaElement).value;
+  const status = document.getElementById(`status-${id}`);
+
+  if (status) status.textContent = 'Saving...';
+
+  const res = await fetch('/api/content/save', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, value_en: en, value_it: it })
+  });
+
+  if (status) status.textContent = res.ok ? '✓ Saved' : '✗ Error';
+  setTimeout(() => { if (status) status.textContent = ''; }, 2000);
+}
+
+async function translateContent(id: number) {
+  const en = (document.getElementById(`en-${id}`) as HTMLTextAreaElement).value;
+  const itField = document.getElementById(`it-${id}`) as HTMLTextAreaElement;
+  const status = document.getElementById(`status-${id}`);
+
+  if (status) status.textContent = '✨ Translating...';
+
+  const res = await fetch('/api/translate', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, text: en, context: 'B2B consulting personal website for Italian audience' })
+  });
+
+  const data = await res.json();
+  if (data.translation) {
+    itField.value = data.translation;
+    if (status) status.textContent = '✓ Review and save';
+  } else {
+    if (status) status.textContent = '✗ Error';
+  }
+}
+
+// Make functions global
+(window as any).saveContent = saveContent;
+(window as any).translateContent = translateContent;
+</script>
