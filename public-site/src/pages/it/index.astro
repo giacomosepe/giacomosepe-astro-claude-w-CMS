@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HomePage from '../../components/HomePage.astro';
+import { db } from '../../lib/db';
+import { settings } from '../../../../db/schema';
+
+const allSettings = await db.select().from(settings);
+const getSetting = (key: string) => allSettings.find(s => s.key === key)?.value ?? '';
+const linkedinUrl = getSetting('linkedin_url');
+const substackUrl = getSetting('substack_url');
+---
+<BaseLayout lang="it" linkedinUrl={linkedinUrl} substackUrl={substackUrl}>
+  <HomePage lang="it" />
+</BaseLayout>

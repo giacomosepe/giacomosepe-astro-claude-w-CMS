@@ -1,0 +1,44 @@
+---
+import '../styles/global.css';
+interface Props {
+  lang: 'en' | 'it';
+  title?: string;
+  linkedinUrl?: string;
+  substackUrl?: string;
+}
+const {
+  lang,
+  title = 'Giacomo Sepe',
+  linkedinUrl = 'https://www.linkedin.com/in/giacomosepe',
+  substackUrl = 'https://giacomosepe.substack.com'
+} = Astro.props;
+---
+<!DOCTYPE html>
+<html lang={lang}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content="Giacomo Sepe — B2B value generation" />
+  </head>
+  <body >
+    <nav style="max-width: var(--max-width); padding: var(--padding-y) var(--padding-x);" class="mx-auto flex items-center justify-between">
+        <a href="/" class="site-title">
+
+            Giacomo Sepe
+
+        </a>
+    </nav>
+
+    <main style="max-width: var(--max-width); padding: 0 var(--padding-x) var(--padding-y);" class="mx-auto">
+      <slot />
+    </main>
+
+    <footer style="max-width: var(--max-width); padding: var(--padding-y) var(--padding-x); border-top: 1px solid var(--color-border); color: var(--color-text-faint); font-size: var(--font-size-sm);" class="mx-auto flex items-center justify-between mt-20 ">
+      <span>© {new Date().getFullYear()} Giacomo Sepe</span>
+      <a href={substackUrl} target="_blank" style="color: var(--color-text-faint);" class="hover:text-gray-900 transition-colors">
+        Substack
+      </a>
+    </footer>
+  </body>
+</html>

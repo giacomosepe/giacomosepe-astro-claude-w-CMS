@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+:root {
+  /* Layout */
+  --max-width: 72rem;
+  --padding-x: 2rem;
+  --padding-y: 2.5rem;
+
+  /* Colors — matched from giacomosepe.com */
+  --color-bg: #fbf8f1;       /* exact bg match */
+  --color-text: oklch(0.3 0.03 250);      /* exact text match */
+  --color-text-muted: oklch(0.5 0.03 250);
+  --color-text-faint: oklch(0.65 0.02 250);
+  --color-accent: #7ab3c8;
+  --color-border: oklch(0.88 0.01 85);
+
+  /* Typography */
+  --font-sans: system-ui, -apple-system, sans-serif;
+  --font-size-base: 1.125rem;
+  --font-size-sm: 0.9rem;
+  --font-size-title: clamp(1.2rem, 6vw, 1.5rem);  /* responsive big title */
+  --font-size-siteTitle: clamp(1.5rem, 6vw, 1.8rem);  /* responsive Site title */
+  --font-weight-siteTitle: 600
+  --line-height: 1.5;
+
+  /* Grid */
+  --col-photo: 1fr;
+  --col-content: 2.5fr;
+}
+
+/* photo width when centered on mobile */
+--col-photo-width: 60%;

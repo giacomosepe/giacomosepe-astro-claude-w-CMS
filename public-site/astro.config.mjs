@@ -1,26 +1,21 @@
-// @ts-check
-import { defineConfig } from "astro/config";
+import { defineConfig } from 'astro/config';
+import node from '@astrojs/node';
+import tailwindcss from '@tailwindcss/vite';
 
-import tailwindcss from "@tailwindcss/vite";
-
-import node from "@astrojs/node";
-
-// https://astro.build/config
 export default defineConfig({
-  output: "server", // ← enables SSR
+  output: 'server',
+  adapter: node({ mode: 'standalone' }),
   i18n: {
-    defaultLocale: "en",
-    locales: ["en", "it"], // add your languages
+    defaultLocale: 'en',
+    locales: ['en', 'it'],
     routing: {
-      prefixDefaultLocale: false, // english at /, others at /fr /it
-    },
+      prefixDefaultLocale: false
+    }
   },
-
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss()]
   },
-
-  adapter: node({
-    mode: "standalone",
-  }),
+  server: {
+    port: 4321
+  }
 });

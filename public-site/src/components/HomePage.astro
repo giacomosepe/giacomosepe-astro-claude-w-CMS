@@ -1,0 +1,102 @@
+---
+import LinkedInIcon from './LinkedInIcon.astro';
+import SubstackIcon from './SubstackIcon.astro';
+import { db } from '../lib/db';
+import { content, cases, settings } from '../../../db/schema';
+
+interface Props {
+  lang: 'en' | 'it';
+}
+const { lang } = Astro.props;
+
+const allContent = await db.select().from(content);
+const allCases = await db.select().from(cases).orderBy(cases.order_index);
+const allSettings = await db.select().from(settings);
+
+const get = (section: string, field: string) => {
+  const row = allContent.find(c => c.section === section && c.field === field);
+  return lang === 'it' ? (row?.value_it || row?.value_en || '') : (row?.value_en || '');
+};
+
+const getSetting = (key: string) =>
+  allSettings.find(s => s.key === key)?.value ?? '';
+
+const linkedinUrl = getSetting('linkedin_url');
+const substackUrl = getSetting('substack_url');
+---
+
+
+  <!-- Two column: photo + intro, no title, aligned at top -->
+    <div id="main-grid" style="display: grid" class="items-start">
+    <!-- Photo column -->
+    <div>
+      <img
+        src="/src/images/photo.jpg"
+        alt="Giacomo Sepe"
+        class="w-full rounded-xl object-cover"
+        loading='eager'
+      />
+      <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+
+          <a href={linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          style="font-size: var(--font-size-sm); color: var(--color-text-muted);"
+          class="hover:text-gray-900 transition-colors"
+        >
+            <LinkedInIcon size={20} />
+        </a>
+
+          <a href={substackUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          style="font-size: var(--font-size-sm); color: var(--color-text-muted);"
+          class="hover:text-gray-900 transition-colors"
+        >
+            <SubstackIcon size={20} />
+
+        </a>
+      </div>
+    </div>
+
+    <!-- Content column -->
+
+    <div style="display: flex; flex-direction: column; gap: .95rem;">
+        <!-- Big title — April Dunford style -->
+          <div style="margin-top: 0; margin-bottom: 0;">
+              <p style="color: var(--color-text); ">
+              {get('hero', 'statement')}
+            </p>
+          </div>
+      <p style="color: var(--color-text);">{get('intro', 'para_1')}</p>
+      <p style="color: var(--color-text);">{get('intro', 'para_2')}</p>
+      <p style="color: var(--color-text);">{get('intro', 'para_3')}</p>
+      <p style="color: var(--color-text);">{get('intro', 'para_4')}</p>
+    </div>
+  </div>
+
+
+
+  <!-- Cases -->
+  {allCases.length > 0 && (
+
+    <div style="margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--color-border);">
+      <h2 style="font-size: var(--font-size-sm); color: var(--color-text-faint); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2.5rem;">
+        Select Experience
+      </h2>
+      <div id="cases-grid" style="display: flex; flex-direction: column; gap: 2rem;">
+
+      {allCases.filter(c => c.status === 'published').map(c => (
+        <div class="case-row" style="display: grid;">
+          <span style="font-weight: 600; color: var(--color-text);">{c.company}</span>
+          <span style="color: var(--color-text-muted);">
+            {c.description_en}
+            {c.result_en && <span style="color: var(--color-text-faint);"> — {c.result_en}</span>}
+          </span>
+        </div>
+        ))}
+      </div>
+    </div>
+  )}
+
+</BaseLayout>

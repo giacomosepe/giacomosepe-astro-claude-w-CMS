@@ -1,1 +1,75 @@
-@import "tailwindcss";
+@import "./tokens.css";
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-bg) !important;
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+.site-title {
+  color: var(--color-text);
+  font-size: var(--font-size-siteTitle);
+  font-weight: var(--font-weight-siteTitle);
+  text-decoration: none;
+}
+
+/* Mobile default — single column */
+#main-grid {
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+#main-grid > div:first-child {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#main-grid > div:first-child img {
+  width: var(--col-photo-width);
+}
+
+#main-grid > div:first-child > div {
+  justify-content: center;
+}
+
+.case-row {
+  grid-template-columns: 1fr;
+  gap: 0.25rem;
+}
+
+/* Desktop — two columns */
+@media (min-width: 640px) {
+  #main-grid {
+    grid-template-columns: var(--col-photo) var(--col-content);
+    gap: 4rem;
+  }
+
+  #main-grid > div:first-child {
+    align-items: flex-start;
+  }
+
+  #main-grid > div:first-child img {
+    width: 100%;
+  }
+
+  #main-grid > div:first-child > div {
+    justify-content: flex-start;
+  }
+
+  .case-row {
+    grid-template-columns: var(--col-photo) var(--col-content);
+    gap: 4rem;
+  }
+}
