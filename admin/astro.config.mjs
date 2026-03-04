@@ -16,7 +16,7 @@ export default defineConfig({
   adapter: node({
     mode: 'standalone'
   }),
-  server: {
-      port: 4322  // public site runs on 4321, admin on 4322
-    }
+  // server: {
+  //     port: 4322  // public site runs on 4321, admin on 4322
+  //   }
 });
