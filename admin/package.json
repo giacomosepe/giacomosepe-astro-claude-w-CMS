@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
-    "@astrojs/node": "^9.5.4",
     "@astrojs/vercel": "^9.0.4",
     "@libsql/client": "^0.17.0",
     "@tailwindcss/vite": "^4.2.1",
