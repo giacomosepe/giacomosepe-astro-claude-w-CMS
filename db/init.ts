@@ -12,15 +12,30 @@ const client = createClient({
 const db = drizzle(client, { schema });
 
 async function seed() {
+  const existingContent = await db.select().from(content);
+
+  if (existingContent.length > 0) {
+    console.log(
+      "⚠️  Database already has content. Skipping to protect your data.",
+    );
+    console.log(
+      "   Delete records manually in Turso dashboard first if you want to reset.",
+    );
+    return;
+  }
+
   const now = new Date().toISOString();
 
-  // Clear existing data
-  await db.delete(cases);
-  await db.delete(content);
-  await db.delete(settings);
-
-  // Seed content
   await db.insert(content).values([
+    {
+      page: "home",
+      section: "header",
+      field: "headline",
+      value_en:
+        "Manager supporting shareholders on value generation | Storytelling, positioning, and processes that build valuable organizations.",
+      status: "published",
+      updated_at: now,
+    },
     {
       page: "home",
       section: "hero",
@@ -67,8 +82,8 @@ async function seed() {
       updated_at: now,
     },
   ]);
+  await db.delete(settings);
 
-  // Seed settings
   await db.insert(settings).values([
     {
       key: "linkedin_url",
@@ -82,7 +97,6 @@ async function seed() {
     },
   ]);
 
-  // Seed cases
   await db.insert(cases).values([
     {
       company: "IPE Holdings Family Office",

@@ -10,8 +10,10 @@
   },
   "dependencies": {
     "@astrojs/node": "^9.5.4",
+    "@libsql/client": "^0.17.0",
     "@tailwindcss/vite": "^4.2.1",
     "astro": "^5.17.1",
+    "drizzle-orm": "^0.45.1",
     "tailwindcss": "^4.2.1"
   }
 }

@@ -1,0 +1,35 @@
+---
+interface Props {
+  id?: string;
+  onclick?: string;
+  disabled?: boolean;
+  variant?: 'primary' | 'secondary';
+  type?: 'button' | 'submit';
+}
+
+const {
+  id,
+  onclick,
+  disabled = false,
+  variant = 'primary',
+  type = 'button'
+} = Astro.props;
+
+const base = 'text-sm px-4 py-2 rounded-lg transition-colors';
+const variants = {
+  primary: disabled
+    ? `${base} bg-black text-white opacity-40 cursor-not-allowed`
+    : `${base} bg-black text-white hover:bg-gray-800 cursor-pointer`,
+  secondary: `${base} border border-gray-200 text-gray-700 hover:bg-gray-50`
+};
+---
+
+<button
+  id={id}
+  type={type}
+  onclick={onclick}
+  disabled={disabled}
+  class={variants[variant]}
+>
+  <slot />
+</button>

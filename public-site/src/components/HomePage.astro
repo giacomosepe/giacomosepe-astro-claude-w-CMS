@@ -36,6 +36,9 @@ const substackUrl = getSetting('substack_url');
         class="w-full rounded-xl object-cover"
         loading='eager'
       />
+      <p style="font-size: var(--font-size-sm); color: var(--color-text-muted); margin: 1.5rem 0; text-align: justify; line-height: 1.4; ">
+          {get('header', 'headline')}
+        </p>
       <div style="display: flex; gap: 1rem; margin-top: 1rem;">
 
           <a href={linkedinUrl}
