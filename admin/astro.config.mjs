@@ -13,6 +13,6 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
   server: {
-    port: 4322
+    port: 4322 // for backend localhost
   }
 });
