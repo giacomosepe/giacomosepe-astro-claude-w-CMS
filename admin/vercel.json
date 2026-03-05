@@ -1,5 +1,6 @@
 {
   "framework": "astro",
+  "regions": ["fra1"],
   "env": {
       "CLERK_PUBLISHABLE_KEY": "@clerk_publishable_key",
       "CLERK_SECRET_KEY": "@clerk_secret_key"
