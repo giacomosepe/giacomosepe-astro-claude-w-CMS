@@ -1,13 +1,10 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
-
 import vercel from '@astrojs/vercel/serverless';
 import clerk from '@clerk/astro';
 
-
-
-// https://astro.build/config
+// Vercel deployment - no node adapter
 export default defineConfig({
   output: 'server',
   adapter: vercel(),
@@ -15,8 +12,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()]
   },
-
   server: {
-      port: 4322  // public site runs on 4321, admin on 4322
-    }
+    port: 4322
+  }
 });
