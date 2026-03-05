@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
-
+import node from '@astrojs/node';
 import vercel from '@astrojs/vercel/serverless';
 import clerk from '@clerk/astro';
 
